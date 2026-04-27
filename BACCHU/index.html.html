@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Our Eternal Album | My Bacchu</title>
+  <!-- Google Fonts & Smooth -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Gaegu&display=swap" rel="stylesheet">
+  <!-- Font Awesome 6 -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #fffaf7;
+      color: #4a2e2a;
+      scroll-behavior: smooth;
+      overflow-x: hidden;
+    }
+
+    /* loading screen */
+    .loading-screen {
+      position: fixed;
+      inset: 0;
+      background: #fff3ed;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      transition: opacity 1s ease;
+    }
+    .loading-screen.fade-out { opacity: 0; pointer-events: none; }
+    .heart-loader { font-size: 4rem; animation: pulse 1.2s infinite; color: #e6a0b0; }
+    @keyframes pulse { 0% { transform: scale(0.9); opacity: 0.6; } 100% { transform: scale(1.2); opacity: 1; } }
+
+    /* music toggle */
+    .music-toggle {
+      position: fixed; bottom: 24px; right: 24px; z-index: 1000;
+      background: rgba(255,245,240,0.8); backdrop-filter: blur(12px); width: 48px; height: 48px;
+      border-radius: 60px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(0,0,0,0.05); border: 1px solid rgba(255,200,180,0.6);
+      color: #b3413b; transition: all 0.2s;
+    }
+    .music-toggle:hover { transform: scale(1.05); background: #ffe4db; }
+
+    /* page container */
+    .page {
+      min-height: 100vh; width: 100%; position: relative; display: flex;
+      flex-direction: column; justify-content: center; padding: 3rem 2rem;
+    }
+    .floral-bg {
+      position: absolute; inset: 0; pointer-events: none; z-index: 0; overflow: hidden;
+    }
+    .floral-bg img {
+      position: absolute; width: 550px; max-width: 70vw; opacity: 0.1; filter: blur(18px); mix-blend-mode: overlay;
+    }
+    .rose-1 { top: -80px; left: -120px; transform: rotate(-15deg); }
+    .sunflower-1 { bottom: -40px; right: -100px; transform: rotate(10deg); width: 600px; }
+    .rose-2 { bottom: 10%; left: -70px; width: 500px; opacity: 0.12; }
+    .sunflower-2 { top: 20%; right: -110px; width: 580px; opacity: 0.1; }
+    .rose-3 { top: 40%; left: -60px; width: 480px; }
+    .center-glow {
+      position: absolute; width: 100%; height: 100%;
+      background: radial-gradient(circle at 50% 50%, rgba(255,225,210,0.2) 0%, rgba(255,245,235,0) 70%);
+      pointer-events: none;
+    }
+    .content { position: relative; z-index: 2; max-width: 1300px; margin: 0 auto; width: 100%; }
+    h1, h2, h3 { font-family: 'Playfair Display', serif; font-weight: 500; letter-spacing: -0.3px; }
+    .hero-quote { font-size: 3.2rem; text-align: center; max-width: 800px; margin: 0 auto; line-height: 1.3; font-weight: 500; }
+    @media (max-width: 700px) { .hero-quote { font-size: 2.2rem; } .page { padding: 2rem 1.5rem; } }
+    .btn-romantic {
+      background: #e9c8bb; border: none; padding: 12px 32px; font-size: 1.1rem; border-radius: 48px;
+      font-weight: 500; color: #4a2a24; cursor: pointer; transition: 0.25s; box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+      font-family: 'Inter', sans-serif;
+    }
+    .btn-romantic:hover { background: #deb7a6; transform: scale(1.02); }
+
+    /* masonry grid (original) */
+    .masonry { column-count: 3; column-gap: 1.5rem; }
+    .masonry-item { break-inside: avoid; margin-bottom: 1.5rem; border-radius: 28px; overflow: hidden; transition: all 0.3s; box-shadow: 0 8px 20px rgba(0,0,0,0.05); cursor: pointer; background: #fff6f0; }
+    .masonry-item img { width: 100%; display: block; transition: transform 0.4s; }
+    .masonry-item:hover img { transform: scale(1.02); }
+    @media (max-width: 780px) { .masonry { column-count: 2; } }
+    @media (max-width: 480px) { .masonry { column-count: 1; } }
+
+    /* cards, timeline, letter (original) */
+    .card-grid { display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; margin-top: 2rem; }
+    .card { background: rgba(255, 248, 240, 0.7); backdrop-filter: blur(3px); border-radius: 2rem; padding: 2rem; flex: 1; min-width: 220px; text-align: center; box-shadow: 0 6px 14px rgba(0,0,0,0.02); border: 1px solid rgba(255,215,190,0.5); }
+    .card-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .timeline { max-width: 700px; margin: 0 auto; }
+    .timeline-item { display: flex; gap: 1rem; margin-bottom: 2rem; background: rgba(255,245,235,0.7); backdrop-filter: blur(8px); border-radius: 48px; padding: 1.2rem 1.8rem; align-items: center; }
+    .timeline-icon { font-size: 2rem; }
+    .letter-paper { background: #fffcf3; border-radius: 32px; padding: 3rem; box-shadow: 0 20px 35px -15px rgba(0,0,0,0.1); max-width: 700px; margin: 2rem auto; border: 1px solid #f8e2d4; }
+    .modal-audio { position: fixed; inset: 0; background: rgba(0,0,0,0.4); backdrop-filter: blur(12px); display: flex; align-items: center; justify-content: center; z-index: 2000; visibility: hidden; opacity: 0; transition: 0.2s; }
+    .modal-audio.active { visibility: visible; opacity: 1; }
+    .modal-card { background: #fffaf5; padding: 2rem; border-radius: 48px; text-align: center; max-width: 400px; width: 90%; }
+    .hidden-message { background: #fcede8; border-radius: 3rem; text-align: center; padding: 1rem; margin-top: 2rem; cursor: pointer; }
+    .surprise-popup { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #fff0e4; padding: 1rem 2rem; border-radius: 60px; z-index: 1100; backdrop-filter: blur(12px); font-weight: bold; display: none; }
+    .reasons-grid { display: flex; flex-wrap: wrap; gap: 0.8rem; justify-content: center; max-height: 280px; overflow-y: auto; padding: 1rem; background: rgba(255,240,230,0.4); border-radius: 40px; margin-top: 1rem; }
+    .reason-card { background: white; padding: 0.6rem 1.2rem; border-radius: 80px; font-size: 0.85rem; border: 1px solid #ffcfbc; transition: all 0.2s; }
+    .reason-card:hover { transform: scale(1.02); background: #ffe6db; }
+    footer { text-align: center; padding: 2rem; font-size: 0.85rem; color: #b28b7a; }
+
+    /* COSMIC SECTION (from new) */
+    .cosmic-section {
+      background: radial-gradient(ellipse at 30% 40%, #0a0718, #02010a);
+      position: relative;
+      overflow: hidden;
+      color: #f8eede;
+      text-align: center;
+    }
+    .stars-bg { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+    .star { position: absolute; background: white; border-radius: 50%; opacity: 0.5; animation: twinkle 3s infinite alternate; }
+    @keyframes twinkle { 0% { opacity: 0.2; } 100% { opacity: 0.9; } }
+    .glow-particle { position: absolute; width: 6px; height: 6px; background: #ffdfb8; border-radius: 50%; filter: blur(2px); box-shadow: 0 0 12px #ffbc8c; animation: floatParticle 12s linear infinite; opacity: 0; }
+    @keyframes floatParticle { 0% { transform: translateY(100vh) translateX(0); opacity: 0.6; } 100% { transform: translateY(-20vh) translateX(40px); opacity: 0; } }
+    .cosmic-center { position: relative; z-index: 10; max-width: 700px; margin: 0 auto; padding: 2rem; }
+    .initial-message { font-size: 1.8rem; font-family: 'Playfair Display', serif; background: rgba(255,255,240,0.05); backdrop-filter: blur(8px); padding: 1.5rem; border-radius: 60px; }
+    .glow-reveal-btn { background: linear-gradient(135deg, #ffd6b0, #ffb882); border: none; margin-top: 2rem; padding: 14px 36px; font-size: 1.2rem; border-radius: 60px; font-weight: 600; color: #2e1a15; cursor: pointer; transition: all 0.3s; box-shadow: 0 0 15px rgba(255,180,100,0.5); }
+    .glow-reveal-btn:hover { transform: scale(1.05); }
+    .hidden-universe-text { margin-top: 2rem; background: rgba(10, 7, 30, 0.6); backdrop-filter: blur(12px); border-radius: 48px; padding: 2rem; font-size: 1.4rem; line-height: 1.5; font-family: 'Playfair Display', serif; opacity: 0; transform: translateY(20px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .hidden-universe-text.visible { opacity: 1; transform: translateY(0); }
+    .line-reveal { display: block; opacity: 0; animation: fadeSlideUp 0.5s forwards; }
+    @keyframes fadeSlideUp { 0% { opacity: 0; transform: translateY(15px); } 100% { opacity: 1; transform: translateY(0); } }
+
+    /* POLAROID COLLAGE BOARD (scrapbook messy) */
+    .polaroid-section { background: #fcf3ea; position: relative; }
+    .collage-board { position: relative; min-height: 600px; margin: 2rem 0; padding: 2rem 1rem; }
+    .polaroid-item { position: absolute; background: #fffef7; padding: 10px 10px 35px 10px; border-radius: 8px 8px 12px 12px; box-shadow: 0 8px 18px rgba(0,0,0,0.1); transition: all 0.25s ease; cursor: pointer; border: 1px solid #f0e2d4; }
+    .polaroid-item:hover { transform: scale(1.02) rotate(0deg) !important; box-shadow: 0 18px 30px rgba(0,0,0,0.18); z-index: 200 !important; }
+    .polaroid-item img { width: 100%; height: auto; display: block; border-radius: 4px; }
+    .polaroid-caption { font-family: 'Gaegu', cursive; font-size: 0.75rem; margin-top: 10px; text-align: center; color: #9b6e5a; }
+    .tape { position: absolute; top: -12px; left: 50%; transform: translateX(-50%); width: 40px; height: 20px; background: rgba(230,210,180,0.7); clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%); }
+    .handwritten-note { position: absolute; font-family: 'Gaegu', cursive; background: #fdf8e0; padding: 6px 12px; border-radius: 40px; font-size: 0.7rem; transform: rotate(-3deg); box-shadow: 0 2px 6px rgba(0,0,0,0.05); white-space: nowrap; z-index: 20; pointer-events: none; }
+    .lightbox-modal { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(15px); display: flex; align-items: center; justify-content: center; z-index: 3000; visibility: hidden; opacity: 0; transition: 0.2s; }
+    .lightbox-modal.active { visibility: visible; opacity: 1; }
+    .lightbox-content { max-width: 80vw; max-height: 80vh; background: #fffaf2; padding: 20px; border-radius: 24px; text-align: center; }
+    .lightbox-content img { max-width: 100%; max-height: 60vh; border-radius: 12px; }
+    .floating-nav { position: fixed; bottom: 24px; left: 24px; background: rgba(255,245,235,0.85); backdrop-filter: blur(12px); padding: 10px 18px; border-radius: 60px; z-index: 999; display: flex; gap: 16px; }
+    .floating-nav i { cursor: pointer; color: #b26b5a; transition: 0.2s; }
+    .floating-nav i:hover { transform: scale(1.15); }
+    @media (max-width: 680px) { .polaroid-item { width: 150px; padding-bottom: 28px; } .handwritten-note { font-size: 0.6rem; } }
+  </style>
+</head>
+<body>
+
+<div class="loading-screen" id="loadingScreen">
+  <div class="heart-loader">🌙❤️</div>
+  <div class="loading-text">loading our love story...</div>
+</div>
+
+<div class="music-toggle" id="musicToggleBtn"><i class="fas fa-music" id="musicIcon"></i></div>
+<audio id="bgAudio" loop preload="auto">
+  <source src="maula.mp3" type="audio/mpeg">
+</audio>
+<div id="petalContainer"></div>
+<div id="app">
+  <!-- HOME PAGE (original style) -->
+  <section id="home" class="page" style="justify-content: center; align-items: center; text-align: center;">
+    <div class="floral-bg"><img class="rose-1" src="https://cdn-icons-png.flaticon.com/512/3094/3094828.png" alt="rose"><img class="sunflower-1" src="https://cdn-icons-png.flaticon.com/512/2639/2639280.png" alt="sunflower"><div class="center-glow"></div></div>
+    <div class="content"><div class="hero-quote">“In a world full of people, I found my home in you BACCHU🌙.”</div>
+    <div style="margin: 2rem auto;"><button class="btn-romantic" id="enterStoryBtn">Enter Our Story 🌹</button></div>
+    <p style="margin-top: 2rem; font-size: 0.9rem;">✨ forever my bacchu ✨</p></div>
+  </section>
+
+  <!-- NEW: THE UNIVERSE THAT IS YOU (cosmic reveal) -->
+  <section id="universe" class="page cosmic-section" style="display: none;">
+    <div class="stars-bg" id="starsContainer"></div>
+    <div id="cosmicParticles"></div>
+    <div class="cosmic-center">
+      <div class="initial-message" id="universeIntroMsg">✨ There’s so much about you… but you’ll have to see it. ✨</div>
+      <button id="revealUniverseBtn" class="glow-reveal-btn">🌠 Tap to Reveal 🌠</button>
+      <div id="hiddenUniverseText" class="hidden-universe-text">
+        <span class="line-reveal">I WANT YOU TO BE MY...</span>
+        <span class="line-reveal">SUBHE KA SAWERA🌞 ,AND MY RAAT KI CHAANDNI,🌙</span>
+        <span class="line-reveal">MY HAPPIEST PLACE,</span>
+        <span class="line-reveal">LOVE YOU THE MOST BACCHU💖</span>
+        <span class="line-reveal" style="margin-top:1rem; font-size:1.2rem;">✨ Forever my Bacchu ✨</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- NEW: POLAROID DREAM COLLAGE (messy scrapbook) -->
+  <section id="polaroidSection" class="page polaroid-section" style="display: none;">
+    <div class="content">
+      <h2 style="font-size: 2.5rem; text-align:center; margin-bottom:1rem;">📸 MY SWEETIE💖</h2>
+      <p style="text-align:center; margin-bottom:2rem;">NOOR-E-JAHAN🌙</p>
+      <div id="collageBoard" class="collage-board" style="position: relative; height: 620px;"></div>
+    </div>
+  </section>
+
+  <!-- ORIGINAL PHOTO COLLAGE PAGE (masonry) -->
+  <section id="collage" class="page" style="display: none;">
+    <div class="floral-bg"><img class="sunflower-2" src="https://cdn-icons-png.flaticon.com/512/2639/2639280.png"><img class="rose-2" src="https://cdn-icons-png.flaticon.com/512/3094/3094828.png"></div>
+    <div class="content"><h2 style="font-size: 2.2rem; margin-bottom: 1rem;">📸</h2><div class="masonry" id="masonryGrid"></div></div>
+  </section>
+
+  <!-- ORIGINAL ABOUT HER -->
+  <section id="about" class="page" style="display: none;">
+    <div class="floral-bg"><img class="rose-3" src="https://cdn-icons-png.flaticon.com/512/3094/3094828.png"><img class="sunflower-1" src="https://cdn-icons-png.flaticon.com/512/2639/2639280.png"></div>
+    <div class="content"><h2 style="text-align:center;">THE UNIVERSE THAT IS YOU🌻</h2>
+    <div class="card-grid"><div class="card"><div class="card-icon">😊</div><h3><strong>TERI SMILE😌</strong></h3><p>KITNE HI GANDE MOOD MAI KYU NA HU , TERI EK SMILE SE SAB THIK LAGNE LAGTA HAI 🫂.</p></div>
+    <div class="card"><div class="card-icon">😜</div><h3><strong>TERI MATURITY🫶</strong></h3><p>I ALWAYS WANTED A PERSON JO SAMAJ SAKE WITHOUT TELLING EVEYRTHING . I FEEL LUCKY TO HAVE YOU IN MY LIFE .</p></div>
+    <div class="card"><div class="card-icon">❤️</div><h3><strong>TERI PERSONALITY</strong></h3><p>YOU ARE MY CHAAND KA TUKDA , THE SPOTS IN CHAAND ARE THE PROBLEMS U HAVE IN UR LYF BUT STILL YOU BRIGHT UP LIKE MOON🌙 .</p></div></div></div>
+  </section>
+
+  <!-- ORIGINAL WHY SHE IS SPECIAL -->
+  <section id="special" class="page" style="display: none;">
+    <div class="floral-bg"><img class="sunflower-2" src="https://cdn-icons-png.flaticon.com/512/2639/2639280.png"><img class="rose-1" src="https://cdn-icons-png.flaticon.com/512/3094/3094828.png"></div>
+    <div class="content"><h2 style="text-align:center;">✨ why bacchu is my miracle ✨</h2>
+    <div class="card-grid"><div class="card"><i class="fas fa-crown" style="font-size:2rem;"></i><p>She listens with her whole soul.AUR USKI SMILE AND AANKHE BAHOT SEXY HAI ....THU THU NAJAR NA LAGE.</p></div>
+    <div class="card"><i class="fas fa-feather-alt" style="font-size:2rem;"></i><p>She makes ordinary moments magical.</p></div>
+    <div class="card"><i class="fas fa-heartbeat" style="font-size:2rem;"></i><p>Her hugs feel like coming home(IMAGINATION MAI).</p></div>
+    <div class="card"><i class="fas fa-moon" style="font-size:2rem;"></i><p>She stays even on hard days.</p></div></div></div>
+  </section>
+
+  <!-- ORIGINAL OUR STORY TIMELINE -->
+  <section id="story" class="page" style="display: none;">
+    <div class="floral-bg"><img class="rose-2" src="https://cdn-icons-png.flaticon.com/512/3094/3094828.png"><img class="sunflower-1" src="https://cdn-icons-png.flaticon.com/512/2639/2639280.png"></div>
+    <div class="content"><h2 style="text-align:center;">🌼 our story, moment by moment</h2>
+    <div class="timeline"><div class="timeline-item"><span class="timeline-icon">🌸</span><div><strong>First hello</strong><br>EFFORTS TOH BAHOT MARE THE MAINE IK😂😂.I STILL REMEMBER MAINE ITNA TRY KIYA THAA KI TU PAT JAYE BS....AND FINALLY SEPTEMBER 14TH U ACCEPTED AND THAT WAS ONE OF THE  BEST FUKIN DAY FOR ME. </div></div>
+    <div class="timeline-item"><span class="timeline-icon">🌻</span><div><strong>OUR MEMORIES</strong><br>TUJHE YAAD HAI HOW I USED TO VIDEO CALL U GHAR PR CHUP CHUP KAR😂. AND THAT YOUR CUTE LITTLE EFFORTS FOR FORCING ME TO PRUPOSE YOU AGAIN AND AGAIN...🥹.YOU WERE MY  FRIEND  LIKE MY  BESTEST FRIEND JISKO MAI KABHI DHOKA NAHI DE SAKTA THA AND I NEVER IMAGINED THAT WE WOULD BROKE UP ...BUT YEI HAI SAARI SITUATION...KHAIR . MUJHE BADI  YAAD AATI HAI YRR TERI  JALDI JALDI PAPER KHATM KR AUR AJA 🥹...<br></div></div>
+    <div class="timeline-item"><span class="timeline-icon">🌹</span><div><strong>First I love you</strong><br>MAINE TOH BAHOT BAAR BOL DIA THA I JUST TRIED SO HARD TAKI TU BOL DE AND MAI KAMYAB  HUA HEHEHEHHEHEEHE.</div></div>
+    <div class="timeline-item"><span class="timeline-icon">🌼</span><div><strong>Today & forever</strong><br>Every day I fall deeper...LOVE YOU BACCHU 💖💖💖.</div></div></div></div>
+  </section>
+
+  <!-- ORIGINAL LOVE LETTER PAGE -->
+  <section id="letter" class="page" style="display: none;">
+    <div class="floral-bg"><img class="sunflower-2" src="https://cdn-icons-png.flaticon.com/512/2639/2639280.png"><img class="rose-3" src="https://cdn-icons-png.flaticon.com/512/3094/3094828.png"></div>
+    <div class="content"><div class="letter-paper"><h3 style="font-family: 'Playfair Display';">My dearest Bacchu,</h3>
+    <p style="margin: 1rem 0; line-height:1.5;">I hope tu kush rahe (mere saath agr bagwan chahe toh)  teri puri life ...Teri life mai jo bhi problem chL rahi hai sab dhur ho jayengi and you will get everything you deserve ( mai bhi 🥰) ...I hope you and me in our BHUDAPA be together enjoying every single moment 🤞. I really really trust you a lot almas (don't ever think of breaking it 🤗🥰...warna tu dekhna) ....it's not I am making pressure on you but it's what I think . I won't force you to be with me it's your family but I would say kam se kam try zaroor karna ✌️✨. And if nothing works we both will be together or not , we will still cherish our beautiful moments we spent with each other without hate without anger . THANKS ALMAS FOR BEING A PART OF MY FUKIN LYF BACCHU 😭♥️✨✌️ .</p>
+    <p>Yours ❤️</p>
+    <div class="hidden-message" id="hiddenMsgTrigger"><span class="reveal-text">💌 click to reveal secret 💌</span>
+    <div id="secretHiddenMsg" style="display:none; margin-top:12px; font-style:italic;">"If you came this far… I really, really love you, my Bacchu💖🥰."</div></div></div></div>
+  </section>
+
+  <!-- ORIGINAL FUTURE PROMISE PAGE -->
+  <section id="promise" class="page" style="display: none;">
+    <div class="floral-bg"><img class="rose-1" src="https://cdn-icons-png.flaticon.com/512/3094/3094828.png"><img class="sunflower-1" src="https://cdn-icons-png.flaticon.com/512/2639/2639280.png"><div class="center-glow"></div></div>
+    <div class="content" style="text-align:center;"><h2 style="font-size: 2.8rem;">🤍 our tomorrow 🤍</h2>
+    <div style="margin: 2rem 0;"><p style="font-size:1.6rem; font-family:Playfair Display;">“No matter what happens, I choose you. Every single time.”</p></div>
+    <div id="countdownDisplay" style="font-size: 1.8rem; background: rgba(255,240,230,0.6); padding:0.8rem 1.8rem; border-radius:60px; display:inline-block; margin:1rem 0;"></div>
+    <div><button id="voiceMessageBtn" class="btn-romantic"><i class="fas fa-head-side-heart"></i>  A Message for My Bacchu 🥰 💌</button></div>
+    <div id="reasonsContainer" style="margin-top:2rem;"><h3>∞ reasons i love you</h3><div class="reasons-grid" id="reasonsGrid"></div></div></div>
+  </section>
+</div>
+
+<!-- voice modal (original) -->
+<div id="voiceModal" class="modal-audio"><div class="modal-card"><i class="fas fa-heartbeat" style="font-size:2rem; color:#b3413b;"></i><p style="margin:1rem 0;">Bacchu, close your eyes and listen... this is my heart speaking only to you. 💗</p><audio controls src="note.mp4" id="voiceAudio"></audio><button class="btn-romantic" id="closeModalBtn">close 💗</button></div></div>
+<div id="surprisePopup" class="surprise-popup">✨ You are my forever & always ✨</div>
+
+<script>
+  // Data
+  const originalPhotos = [  "her1.jpeg",
+  "her2.jpeg",
+  "her3.jpeg",
+  "her4.jpeg",
+  "her5.jpeg",
+  "her6.jpeg",
+  "her7.jpeg",
+  "her8.jpeg",
+  "her9.jpeg",
+  "her10.jpeg",
+  "her11.jpeg", "her12.jpeg","her13.jpeg"];
+  const reasonsList = ["Your laugh echoes in my soul", "The way you call me", "Morning texts that feel like sunshine", "The way you care deeply", "Your messy bun energy", "Your infinite honesty", "When you're adorably stubborn", "Your secret dances", "The warmth of your hand", "Your kindness to strangers", "The dreams you whisper", "Your strength like a rose"];
+
+  // generate masonry
+  function generateMasonry() {
+    const grid = document.getElementById('masonryGrid'); if(!grid) return;
+    grid.innerHTML = '';
+    originalPhotos.forEach(url => { const div = document.createElement('div'); div.className = 'masonry-item'; const img = document.createElement('img'); img.src = url; div.appendChild(img); div.addEventListener('click',()=>showToast('🌸 captured memory')); grid.appendChild(div); });
+  }
+  function generateReasons() {
+    const gridDiv = document.getElementById('reasonsGrid'); if(!gridDiv) return;
+    gridDiv.innerHTML = '';
+    [...reasonsList, ...reasonsList.slice(0,10)].forEach(r => { const chip = document.createElement('div'); chip.className = 'reason-card'; chip.innerHTML = `❤️ ${r}`; gridDiv.appendChild(chip); });
+  }
+  function showToast(msg) { const pop = document.getElementById('surprisePopup'); pop.innerText = msg; pop.style.display = 'block'; setTimeout(() => pop.style.display = 'none', 2000); }
+  function startCountdown() {
+    const target = new Date(); target.setDate(target.getDate() + 365);
+    function update() { const diff = target - new Date(); if(diff<=0) document.getElementById('countdownDisplay').innerHTML = "∞ Today & always ∞"; else { const d = Math.floor(diff/864e5), h = Math.floor((diff%864e5)/36e5), m = Math.floor((diff%36e5)/6e4); document.getElementById('countdownDisplay').innerHTML = `❤️ ${d}d ${h}h ${m}m until our next chapter ❤️`; } }
+    update(); setInterval(update, 60000);
+  }
+
+  // POLAROID COLLAGE (messy board)
+  const polaroidPool = [   "her1.jpeg",
+  "her2.jpeg",
+  "her3.jpeg",
+  "her11.jpeg",
+  "her5.jpeg",
+  "her6.jpeg",
+  "her7.jpeg",
+  "her8.jpeg",
+  "her9.jpeg",
+  "her10.jpeg",
+  "her4.jpeg","her12.jpeg","her13.jpeg"];
+  const captionsList = ["CUTIEE💖","HEHE✨","MINE🫂","MERA BACCHA😋","that day i fell deeper🥵","polaroid magic📷","you & me forever","your smile saved me","coffee and us","starry night drive","happiness looks like this","more than words"];
+  function generateCollageBoard() {
+    const board = document.getElementById('collageBoard'); if(!board) return;
+    board.innerHTML = ''; const width = board.clientWidth;
+    const used = [];
+    for(let i=0;i<12;i++) {
+      let w = Math.floor(Math.random() * 80 + 150), h = w * (Math.random() * 0.3 + 1.1);
+      let left = Math.random() * (width - w - 20), top = Math.random() * (board.clientHeight - h - 30);
+      let collision = true, tries=0; while(collision && tries<40) { collision=false; left=Math.random()*(width-w-20); top=Math.random()*(board.clientHeight-h-40); for(let p of used) if(Math.abs(left-p.left)<w*0.7 && Math.abs(top-p.top)<h*0.7) collision=true; tries++; }
+      used.push({left,top});
+      const rotation = (Math.random() - 0.5) * 8;
+      const polaroid = document.createElement('div'); polaroid.className = 'polaroid-item';
+      polaroid.style.width = `${w}px`; polaroid.style.left = `${left}px`; polaroid.style.top = `${top}px`; polaroid.style.transform = `rotate(${rotation}deg)`;
+      if(Math.random()>0.6) { const tape=document.createElement('div'); tape.className='tape'; polaroid.appendChild(tape); }
+      const img = document.createElement('img'); img.src = polaroidPool[i%polaroidPool.length];
+      const captionDiv = document.createElement('div'); captionDiv.className='polaroid-caption'; captionDiv.innerText = captionsList[i%captionsList.length];
+      polaroid.appendChild(img); polaroid.appendChild(captionDiv);
+      if(Math.random()>0.75) { const note=document.createElement('div'); note.className='handwritten-note'; note.innerText=['✨ always ✨','💌 my fav','🌟 us forever','❤️ bacchu'][Math.floor(Math.random()*4)]; note.style.bottom='-10px'; note.style.right='-8px'; polaroid.appendChild(note); }
+      polaroid.addEventListener('click',()=>{ const lb=document.getElementById('lightbox'); document.getElementById('lightboxImg').src=img.src; document.getElementById('lightboxCaption').innerText=`📸 ${captionDiv.innerText}`; lb.classList.add('active'); });
+      board.appendChild(polaroid);
+    }
+  }
+
+  // Cosmic init
+  function initCosmic() {
+    const starsDiv = document.getElementById('starsContainer'); if(starsDiv) for(let i=0;i<150;i++) { const s=document.createElement('div'); s.classList.add('star'); s.style.width=Math.random()*3+1+'px'; s.style.left=Math.random()*100+'%'; s.style.top=Math.random()*100+'%'; s.style.animationDelay=Math.random()*5+'s'; starsDiv.appendChild(s); }
+    setInterval(()=>{ const p=document.createElement('div'); p.classList.add('glow-particle'); p.style.left=Math.random()*100+'%'; document.getElementById('cosmicParticles')?.appendChild(p); setTimeout(()=>p.remove(),10000); },800);
+  }
+
+  // Page navigation (full original + new 2)
+  const allPages = ['home','universe','polaroidSection','collage','about','special','story','letter','promise'];
+  let currentPage = 'home';
+  function showPage(id) { allPages.forEach(p => { const el = document.getElementById(p); if(el) el.style.display = 'none'; }); document.getElementById(id).style.display = 'flex'; currentPage = id; if(id==='polaroidSection') setTimeout(generateCollageBoard,50); if(id==='collage') generateMasonry(); if(id==='universe') initCosmic(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+  // Event listeners
+  window.addEventListener('load', () => {
+    setTimeout(() => { const loader = document.getElementById('loadingScreen'); loader.classList.add('fade-out'); setTimeout(()=>loader.style.display='none',1000); }, 1000);
+    generateMasonry(); generateReasons(); startCountdown();
+    document.getElementById('enterStoryBtn')?.addEventListener('click', () => showPage('universe'));
+    document.getElementById('revealUniverseBtn')?.addEventListener('click', () => { const t=document.getElementById('hiddenUniverseText'); if(!t.classList.contains('visible')){ t.classList.add('visible'); const lines=document.querySelectorAll('#hiddenUniverseText .line-reveal'); lines.forEach((l,i)=>{ l.style.animationDelay=`${i*0.25}s`; }); } });
+    document.getElementById('hiddenMsgTrigger')?.addEventListener('click',()=>{ const sec=document.getElementById('secretHiddenMsg'); if(sec.style.display==='none') sec.style.display='block'; else sec.style.display='none'; showToast('💌 secret revealed'); });
+    const voiceBtn=document.getElementById('voiceMessageBtn'), modal=document.getElementById('voiceModal'), closeModal=document.getElementById('closeModalBtn');
+    voiceBtn?.addEventListener('click',()=>modal.classList.add('active'));
+    closeModal?.addEventListener('click',()=>modal.classList.remove('active'));
+    // Floating nav
+    const navDiv=document.createElement('div'); navDiv.className='floating-nav'; navDiv.innerHTML=`<i class="fas fa-chevron-left" id="navPrev"></i> <span>❤️ bacchu</span> <i class="fas fa-chevron-right" id="navNext"></i>`; document.body.appendChild(navDiv);
+    const idxMap=allPages;
+    document.getElementById('navPrev')?.addEventListener('click',()=>{ let idx=idxMap.indexOf(currentPage); if(idx-1>=0) showPage(idxMap[idx-1]); });
+    document.getElementById('navNext')?.addEventListener('click',()=>{ let idx=idxMap.indexOf(currentPage); if(idx+1<idxMap.length) showPage(idxMap[idx+1]); });
+    // lightbox
+    const lb=document.getElementById('lightbox'); if(lb){ document.getElementById('closeLightboxBtn')?.addEventListener('click',()=>lb.classList.remove('active')); lb.addEventListener('click',(e)=>{if(e.target===lb) lb.classList.remove('active');}); }
+    // music
+    const bgAudio=document.getElementById('bgAudio'), musicIcon=document.getElementById('musicIcon'); let playing=false;
+    document.getElementById('musicToggleBtn')?.addEventListener('click',()=>{ if(playing){ bgAudio.pause(); musicIcon.className='fas fa-music'; } else { bgAudio.play().catch(e=>{}); musicIcon.className='fas fa-headphones'; } playing=!playing; });
+    showPage('home');
+  });
+  // additional lightbox html
+  const lbDiv = document.createElement('div'); lbDiv.id='lightbox'; lbDiv.className='lightbox-modal'; lbDiv.innerHTML=`<div class="lightbox-content"><img id="lightboxImg" src=""><p id="lightboxCaption" style="margin-top:12px;"></p><button class="close-light" id="closeLightboxBtn">close 💗</button></div>`; document.body.appendChild(lbDiv);
+</script>
+</body>
+</html>
